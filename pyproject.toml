@@ -1,12 +1,12 @@
 [project]
 name = "sscs-assignment1"
-version = "0.1.0"
+version = "0.1.2"
 description = ""
 authors = [
     {name = "ghuang2222",email = "gh2222@nyu.edu"}
 ]
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.10,<4.0"
 dependencies = [
    "certifi==2026.7.22",
     "cffi==2.1.1",
@@ -16,11 +16,21 @@ dependencies = [
     "pycparser==3.0",
     "requests==2.34.2",
     "typing_extensions==4.16.0",
-    "urllib3==2.8.0"
+    "urllib3==2.8.0",
+    "cyclonedx-bom (>=9.0.2,<10.0.0)"
 ]
 
 [tool.poetry]
-package-mode = false
+name = "sscs-assignment1"
+version = "0.1.2"
+description = ""
+authors = [
+    {name = "ghuang2222",email = "gh2222@nyu.edu"}
+]
+package-mode = true
+packages = [
+    { include = "rekor_monitor", from = "src" }
+]
 
 [tool.poetry.group.dev.dependencies]
 ruff = "*"
@@ -38,8 +48,8 @@ pytest-cov = "^7.1.0"
 
 [tool.pytest.ini_options]
 minversion = "6.0"
-pythonpath = ["."]
-addopts = "--cov=. --cov-report=term-missing --cov-report=html"
+pythonpath = ["src"]
+addopts = "--cov=rekor_monitor --cov-report=term-missing --cov-report=html"
 testpaths = [
     "tests",
 ]

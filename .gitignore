@@ -1,5 +1,8 @@
 # .gitignore
 
+#dist directory from poetry build
+dist/
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]
@@ -9,6 +12,8 @@ __pycache__/
 .venv/
 venv/
 ENV/
+new-venv/
+.venv/
 
 # Testing & Coverage outputs
 .pytest_cache/
