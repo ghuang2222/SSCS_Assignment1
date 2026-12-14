@@ -199,9 +199,9 @@ def test_verify_artifact_signature_invalid(tmp_path, cert_and_key):
 
 
 # Test 15: main.py - full inclusion workflow mock
-@patch("main.get_log_entry")
-@patch("main.verify_artifact_signature")
-@patch("main.verify_inclusion")
+@patch("rekor_monitor.main.get_log_entry")
+@patch("rekor_monitor.main.verify_artifact_signature")
+@patch("rekor_monitor.main.verify_inclusion")
 def test_inclusion_full_flow(
     mock_verify_inc, mock_verify_sig, mock_get_entry, tmp_path, cert_and_key
 ):
@@ -238,7 +238,7 @@ def test_inclusion_full_flow(
 
 
 # Test 16: main.py - inclusion entry code field branch
-@patch("main.get_log_entry")
+@patch("rekor_monitor.main.get_log_entry")
 def test_inclusion_entry_code_error(mock_get_entry, tmp_path, capsys):
     artifact_path = tmp_path / "test.txt"
     artifact_path.write_bytes(b"data")
@@ -251,7 +251,7 @@ def test_inclusion_entry_code_error(mock_get_entry, tmp_path, capsys):
 
 # Test 17: main.py - CLI entry point main()
 @patch("sys.argv", ["main.py", "-c"])
-@patch("main.get_latest_checkpoint")
+@patch("rekor_monitor.main.get_latest_checkpoint")
 def test_main_cli_checkpoint(mock_checkpoint):
     mock_checkpoint.return_value = {"treeSize": 10}
     main.main()
