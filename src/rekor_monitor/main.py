@@ -65,9 +65,7 @@ def inclusion(log_index, artifact_filepath, debug=False):
     # Calculate the leaf hash and reuse the fetched entry's proof.
     leaf_hash = str(compute_leaf_hash(entry["body"]))
 
-    inc_log_index, tree_size, hashes, root_hash = (
-        get_verification_proof(entry)
-    )
+    inc_log_index, tree_size, hashes, root_hash = get_verification_proof(entry)
 
     verify_inclusion(
         DefaultHasher,
@@ -129,12 +127,14 @@ def main():
     parser = argparse.ArgumentParser(description="Rekor Verifier")
 
     parser.add_argument(
-        "-d", "--debug",
+        "-d",
+        "--debug",
         help="Debug mode",
         action="store_true",
     )
     parser.add_argument(
-        "-c", "--checkpoint",
+        "-c",
+        "--checkpoint",
         help="Obtain latest checkpoint from Rekor Server public instance",
         action="store_true",
     )
