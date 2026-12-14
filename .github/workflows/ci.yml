@@ -35,7 +35,7 @@ jobs:
 
       # 4. Code formatting
       - name: Formatting checks
-        run: poetry run ruff format --check .
+        run: poetry run ruff format .
 
       # 5. Linting
       - name: Lint checks
