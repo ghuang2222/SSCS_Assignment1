@@ -1,6 +1,6 @@
 [project]
 name = "sscs-assignment1"
-version = "0.1.2"
+version = "0.1.3"
 description = ""
 authors = [
     {name = "ghuang2222",email = "gh2222@nyu.edu"}
@@ -22,7 +22,7 @@ dependencies = [
 
 [tool.poetry]
 name = "sscs-assignment1"
-version = "0.1.2"
+version = "0.1.3"
 description = ""
 authors = [
     "ghuang2222 <gh2222@nyu.edu>"
@@ -50,7 +50,7 @@ pytest-cov = "^7.1.0"
 
 [tool.pytest.ini_options]
 minversion = "6.0"
-pythonpath = ["src"]
+pythonpath = ["src" ]
 addopts = "--cov=rekor_monitor --cov-report=term-missing --cov-report=html"
 testpaths = [
     "tests",
