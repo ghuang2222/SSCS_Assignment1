@@ -1,3 +1,6 @@
+[![Build Status](https://github.com/ghuang2222/SSCS_Assignment1/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ghuang2222/SSCS_Assignment1/actions/workflows/ci.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/ghuang2222/SSCS_Assignment1/badge)](https://scorecard.dev/viewer/?uri=github.com/ghuang2222/SSCS_Assignment1)
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18180/badge)](https://www.bestpractices.dev/projects/18180)
 # Rekor Monitor
 
 ## Overview
