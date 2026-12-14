@@ -1,18 +1,16 @@
 import base64
-import json
-import pytest
-from unittest.mock import patch, MagicMock
-
-from cryptography.hazmat.primitives.asymmetric import ec
-from cryptography.hazmat.primitives import hashes, serialization
-from cryptography import x509
-from cryptography.x509.oid import NameOID
 import datetime
+import json
+from unittest.mock import MagicMock, patch
 
-from rekor_monitor import util
-from rekor_monitor import merkle_proof 
+import pytest
+from cryptography import x509
+from cryptography.hazmat.primitives import hashes, serialization
+from cryptography.hazmat.primitives.asymmetric import ec
+from cryptography.x509.oid import NameOID
+
+from rekor_monitor import main, merkle_proof, util
 from rekor_monitor.merkle_proof import DefaultHasher, RootMismatchError
-from rekor_monitor import main
 
 
 # Helper fixture to generate test ECDSA key pair and self-signed cert
@@ -21,9 +19,11 @@ def cert_and_key():
     private_key = ec.generate_private_key(ec.SECP256R1())
     public_key = private_key.public_key()
 
-    subject = issuer = x509.Name([
-        x509.NameAttribute(NameOID.COMMON_NAME, u"test.example.com"),
-    ])
+    subject = issuer = x509.Name(
+        [
+            x509.NameAttribute(NameOID.COMMON_NAME, "test.example.com"),
+        ]
+    )
     cert = (
         x509.CertificateBuilder()
         .subject_name(subject)
@@ -31,7 +31,9 @@ def cert_and_key():
         .public_key(public_key)
         .serial_number(x509.random_serial_number())
         .not_valid_before(datetime.datetime.now(datetime.timezone.utc))
-        .not_valid_after(datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(days=1))
+        .not_valid_after(
+            datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(days=1)
+        )
         .sign(private_key, hashes.SHA256())
     )
 
@@ -53,7 +55,7 @@ def test_extract_public_key(cert_and_key):
 
 # Test 2: util.py - verify_artifact_signature
 def test_verify_artifact_signature(tmp_path, cert_and_key):
-    cert_pem, pub_key_pem, private_key = cert_and_key
+    _cert_pem, pub_key_pem, private_key = cert_and_key
 
     # Create dummy artifact file
     artifact_path = tmp_path / "test_artifact.txt"
@@ -70,8 +72,8 @@ def test_verify_artifact_signature(tmp_path, cert_and_key):
 # Test 3: merkle_proof.py - compute_leaf_hash
 def test_compute_leaf_hash():
     raw_bytes = b"sample leaf payload"
-    encoded_body = base64.b64encode(raw_bytes).decode('utf-8')
-    
+    encoded_body = base64.b64encode(raw_bytes).decode("utf-8")
+
     leaf_hash = merkle_proof.compute_leaf_hash(encoded_body)
     assert isinstance(leaf_hash, str)
     assert len(leaf_hash) == 64  # SHA256 hex string length
@@ -151,7 +153,9 @@ def test_inclusion_invalid_args(tmp_path):
     with pytest.raises(ValueError, match="Log index must be a non-negative integer"):
         main.inclusion(-1, "nonexistent.file")
 
-    with pytest.raises(ValueError, match="Artifact filepath must point to an existing file"):
+    with pytest.raises(
+        ValueError, match="Artifact filepath must point to an existing file"
+    ):
         main.inclusion(0, "nonexistent.file")
 
 
@@ -169,21 +173,19 @@ def test_consistency_success(mock_get, capsys):
     # Mock return values for get_latest_checkpoint and proof endpoint
     mock_resp.json.side_effect = [
         {"treeSize": 2, "rootHash": "00" * 32, "treeID": "123"},
-        {"hashes": []}
+        {"hashes": []},
     ]
     mock_get.return_value = mock_resp
 
-    prev_checkpoint = {
-        "treeID": "123",
-        "treeSize": 2,
-        "rootHash": "00" * 32
-    }
+    prev_checkpoint = {"treeID": "123", "treeSize": 2, "rootHash": "00" * 32}
 
     main.consistency(prev_checkpoint)
     captured = capsys.readouterr()
     assert "Consistency verification successful" in captured.out
 
     # Test 14: util.py - verify_artifact_signature with invalid signature
+
+
 def test_verify_artifact_signature_invalid(tmp_path, cert_and_key):
     _, pub_key_pem, _ = cert_and_key
     artifact_path = tmp_path / "test_artifact.txt"
@@ -191,16 +193,18 @@ def test_verify_artifact_signature_invalid(tmp_path, cert_and_key):
 
     # Pass dummy/corrupted signature
     invalid_signature = b"invalid_signature_bytes"
-    
+
     # Should catch InvalidSignature internally and print without raising exception
     util.verify_artifact_signature(invalid_signature, pub_key_pem, str(artifact_path))
 
 
 # Test 15: main.py - full inclusion workflow mock
-@patch("main.get_log_entry")
-@patch("main.verify_artifact_signature")
-@patch("main.verify_inclusion")
-def test_inclusion_full_flow(mock_verify_inc, mock_verify_sig, mock_get_entry, tmp_path, cert_and_key):
+@patch("rekor_monitor.main.get_log_entry")
+@patch("rekor_monitor.main.verify_artifact_signature")
+@patch("rekor_monitor.main.verify_inclusion")
+def test_inclusion_full_flow(
+    mock_verify_inc, mock_verify_sig, mock_get_entry, tmp_path, cert_and_key
+):
     cert_pem, _, _ = cert_and_key
     artifact_path = tmp_path / "test_artifact.txt"
     artifact_path.write_bytes(b"content")
@@ -210,12 +214,12 @@ def test_inclusion_full_flow(mock_verify_inc, mock_verify_sig, mock_get_entry, t
         "spec": {
             "signature": {
                 "content": base64.b64encode(b"sig").decode(),
-                "publicKey": {"content": base64.b64encode(cert_pem).decode()}
+                "publicKey": {"content": base64.b64encode(cert_pem).decode()},
             }
         }
     }
     raw_body = json.dumps(spec_body).encode()
-    
+
     mock_get_entry.return_value = {
         "body": base64.b64encode(raw_body).decode(),
         "verification": {
@@ -223,9 +227,9 @@ def test_inclusion_full_flow(mock_verify_inc, mock_verify_sig, mock_get_entry, t
                 "logIndex": 0,
                 "treeSize": 1,
                 "hashes": [],
-                "rootHash": "00" * 32
+                "rootHash": "00" * 32,
             }
-        }
+        },
     }
 
     main.inclusion(0, str(artifact_path))
@@ -234,7 +238,7 @@ def test_inclusion_full_flow(mock_verify_inc, mock_verify_sig, mock_get_entry, t
 
 
 # Test 16: main.py - inclusion entry code field branch
-@patch("main.get_log_entry")
+@patch("rekor_monitor.main.get_log_entry")
 def test_inclusion_entry_code_error(mock_get_entry, tmp_path, capsys):
     artifact_path = tmp_path / "test.txt"
     artifact_path.write_bytes(b"data")
@@ -247,7 +251,7 @@ def test_inclusion_entry_code_error(mock_get_entry, tmp_path, capsys):
 
 # Test 17: main.py - CLI entry point main()
 @patch("sys.argv", ["main.py", "-c"])
-@patch("main.get_latest_checkpoint")
+@patch("rekor_monitor.main.get_latest_checkpoint")
 def test_main_cli_checkpoint(mock_checkpoint):
     mock_checkpoint.return_value = {"treeSize": 10}
     main.main()

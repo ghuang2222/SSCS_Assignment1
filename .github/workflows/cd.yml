@@ -1,0 +1,71 @@
+
+name: Python CD
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+  artifact-metadata: write
+
+jobs:
+  release:
+    name: Build and Release
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1. Checkout repository
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # 2. Set up Python
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      # 3. Install Poetry and CycloneDX
+      - name: Install tools
+        run: |
+          python -m pip install poetry cyclonedx-bom
+
+      # 4. Build project
+      - name: Build package
+        run: poetry build
+
+      # 5. Generate SBOM
+      - name: Generate SBOM
+        run: |
+          cyclonedx-py poetry \
+            --no-dev \
+            --output-file sbom.json \
+            --output-format JSON
+
+      # 6. Attest SBOM
+      - name: Attest SBOM
+        uses: actions/attest@v4
+        with:
+          subject-path: "dist/*"
+          sbom-path: "sbom.json"
+
+      # 7. Upload build files and SBOM as workflow artifacts
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-artifacts
+          path: |
+            dist/*
+            sbom.json
+
+      # 8. Create GitHub Release
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v3
+        with:
+          generate_release_notes: true
+          files: |
+            dist/*
+            sbom.json
