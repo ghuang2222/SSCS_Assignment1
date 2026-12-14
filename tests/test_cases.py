@@ -9,10 +9,10 @@ from cryptography import x509
 from cryptography.x509.oid import NameOID
 import datetime
 
-import util
-import merkle_proof
-from merkle_proof import DefaultHasher, RootMismatchError
-import main
+from rekor_monitor import util
+from rekor_monitor import merkle_proof 
+from rekor_monitor.merkle_proof import DefaultHasher, RootMismatchError
+from rekor_monitor import main
 
 
 # Helper fixture to generate test ECDSA key pair and self-signed cert

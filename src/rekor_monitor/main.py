@@ -5,13 +5,13 @@ import os
 
 import requests
 
-from merkle_proof import (
+from rekor_monitor.merkle_proof import (
     DefaultHasher,
     compute_leaf_hash,
     verify_consistency,
     verify_inclusion,
 )
-from util import extract_public_key, verify_artifact_signature
+from rekor_monitor.util import extract_public_key, verify_artifact_signature
 
 
 def get_log_entry(log_index, debug=False):

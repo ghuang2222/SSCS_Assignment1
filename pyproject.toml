@@ -25,12 +25,14 @@ name = "sscs-assignment1"
 version = "0.1.2"
 description = ""
 authors = [
-    {name = "ghuang2222",email = "gh2222@nyu.edu"}
+    "ghuang2222 <gh2222@nyu.edu>"
 ]
 package-mode = true
 packages = [
     { include = "rekor_monitor", from = "src" }
 ]
+
+
 
 [tool.poetry.group.dev.dependencies]
 ruff = "*"
